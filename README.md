@@ -109,7 +109,7 @@
 
 ## 📄 技术文档
 
-实现细节、检查项清单与设计约束见 [docs/DESIGN.md](docs/DESIGN.md)。
+实现细节与设计说明见 [docs/DESIGN.md](docs/DESIGN.md)。
 
 ## 📮 反馈
 
