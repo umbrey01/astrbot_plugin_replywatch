@@ -203,7 +203,7 @@ class ReplyWatchPlugin(Star):
 
         logger.info(f"[replywatch] 数据目录：{self.data_dir}")
         if HOOK_OK:
-            logger.info("[replywatch] 观测已启用（只读，不影响消息流）")
+            logger.info("[replywatch] 观测已启用，仅记录，不改动消息")
         else:
             logger.warning(
                 "[replywatch] 当前 AstrBot 未提供 on_llm_response 钩子，"
@@ -271,7 +271,7 @@ class ReplyWatchPlugin(Star):
             with self.jsonl.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
         except Exception as exc:  # noqa: BLE001
-            logger.debug(f"[replywatch] 写盘失败（已忽略）: {type(exc).__name__}: {exc}")
+            logger.debug(f"[replywatch] 写盘失败，已忽略：{type(exc).__name__}: {exc}")
 
     # ── 查询指令 ──
     @filter.command("rw", alias={"replywatch"})
@@ -293,7 +293,7 @@ class ReplyWatchPlugin(Star):
             agg = aggregate(self._load_records(None), group_by="route")
             if not agg["by_check"]:
                 return "暂无问题记录"
-            lines = ["高频问题（全量）"]
+            lines = ["高频问题（全部记录）"]
             for name, n in agg["by_check"][:10]:
                 lines.append(f" {name:<24} {n}")
             return "\n".join(lines)
@@ -309,22 +309,22 @@ class ReplyWatchPlugin(Star):
             days = 1 if sub in ("", "today") else None
             if sub in ("help", "?"):
                 return (
-                    "/rw        今日概览\n"
-                    "/rw 7d     近 7 天\n"
-                    "/rw 30d    近 30 天\n"
-                    "/rw all    全部\n"
-                    "/rw top    问题类型排行\n"
-                    "/rw path   数据目录"
+                    "/rw       查看今日统计\n"
+                    "/rw 7d    查看近七日统计\n"
+                    "/rw 30d   查看近三十日统计\n"
+                    "/rw all   查看全部统计\n"
+                    "/rw top   查看问题类型排行\n"
+                    "/rw path  查看数据目录"
                 )
 
         recs = self._load_records(days)
         if not recs:
-            return "暂无记录（确认「启用观测」已打开，且已产生对话）"
+            return "暂无记录。请确认「启用观测」已开启，且已产生对话。"
 
         agg = aggregate(recs, group_by="route")
         title = "回复观测 · " + ("全部" if days is None else f"近 {days} 天")
         text = render_summary(agg, title=title, prefix="📊 ")
-        return text + "\n\n/rw path 可查看原始记录"
+        return text + "\n\n发送 /rw path 可查看原始记录"
 
     def _load_records(self, days: int | None) -> list[dict]:
         if not self.jsonl.exists():

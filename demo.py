@@ -116,7 +116,7 @@ def main() -> None:
 
     print()
     print("=" * 60)
-    print("聚合（按渠道）")
+    print("聚合统计（按渠道）")
     print("=" * 60)
     agg = aggregate(records, group_by="route")
     print(render_summary(agg, title="回复观测 · demo", prefix="📊 "))
@@ -130,7 +130,7 @@ def main() -> None:
 
     print()
     print("=" * 60)
-    print("修复预览（repair 全开，leak 组启用）")
+    print("修复预览（全部修复开关开启）")
     print("=" * 60)
     repair_rules = merge_rules({"enabled_groups": ["leak"], "repair": {"*": True}})
     for i, sample in enumerate(SAMPLES, 1):

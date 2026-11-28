@@ -15,6 +15,15 @@ def _pct(x: float) -> str:
     return f"{x * 100:.1f}%"
 
 
+# 分组维度的中文标签，避免统计输出里出现英文键名
+_GROUP_LABELS = {
+    "route": "渠道",
+    "model": "模型",
+    "platform": "平台",
+    "persona": "人格",
+}
+
+
 def render_summary(
     agg: dict[str, Any],
     title: str = "回复观测",
@@ -35,7 +44,7 @@ def render_summary(
 
     lines.append(f"{prefix}{title}")
     lines.append(
-        f"总计 {total} ｜ 确认 {confirmed} ｜ 疑似 {suspected} ｜ 问题率 {_pct(agg.get('rate', 0.0))}"
+        f"共 {total} 条 ｜ 确认 {confirmed} ｜ 疑似 {suspected} ｜ 问题率 {_pct(agg.get('rate', 0.0))}"
     )
 
     if total == 0:
@@ -45,18 +54,19 @@ def render_summary(
     groups = agg.get("by_group") or []
     if groups:
         lines.append("")
-        lines.append(f"按 {agg.get('group_by', 'route')}")
+        label = _GROUP_LABELS.get(str(agg.get("group_by", "route")), "渠道")
+        lines.append(f"按{label}分组")
         for g in groups:
             key = str(g.get("key", "?"))[:14]
             row = f" {key:<14} {g.get('n', 0):>4}  {_pct(g.get('rate', 0.0)):>6}"
             if not g.get("sample_ok", True):
-                row += f"  (n<{agg.get('min_sample', 30)}，仅供参考)"
+                row += "  （样本不足，仅供参考）"
             lines.append(row)
 
     cats = agg.get("by_category") or []
     if cats:
         lines.append("")
-        lines.append("主要问题类型")
+        lines.append("问题分布")
         for i, (name, n) in enumerate(cats[:5], 1):
             lines.append(f" {i}. {name:<10} {n}")
 
