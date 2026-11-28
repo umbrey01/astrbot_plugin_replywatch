@@ -6,6 +6,12 @@
     "obvious_hint": true,
     "hint": "关闭后插件不再介入任何消息，仅保留历史记录查询。默认开启，全程只读。"
   },
+  "privacy_store_evidence": {
+    "type": "bool",
+    "description": "记录中保存原文片段",
+    "default": true,
+    "hint": "判定依据会附带不超过 40 字的原文片段。关闭后仅保存长度与检查项名称，不保存任何对话内容。"
+  },
   "enabled_groups": {
     "type": "list",
     "description": "启用的检查组",

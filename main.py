@@ -196,6 +196,8 @@ class ReplyWatchPlugin(Star):
         self.rules = rules_from_config(self.config)
         self.enabled = bool(self.config.get("enable_observe", True))
         self.inline = bool(self.config.get("apply_repair_inline", False))
+        # 是否在记录中保留原文片段（关闭后只留长度与检查项名称）
+        self.store_evidence = bool(self.config.get("privacy_store_evidence", True))
 
         self.data_dir = _resolve_data_dir()
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -258,7 +260,7 @@ class ReplyWatchPlugin(Star):
 
     def _append(self, obs, outcome) -> None:
         try:
-            rec = obs.to_record()
+            rec = obs.to_record(include_evidence=self.store_evidence)
             if outcome is not None:
                 rec["repair"] = {
                     "actions": outcome.actions,

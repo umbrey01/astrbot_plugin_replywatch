@@ -17,6 +17,26 @@ Verdict = Literal["pass", "suspected", "fail", "unknown"]
 # 判定强度排序：用于合并多条检查结果
 _STRENGTH = {"unknown": 0, "pass": 1, "suspected": 2, "fail": 3}
 
+# 隐私模式下需要清空的"原文样例"字段
+_SAMPLE_KEYS = ("latex_cmds", "latex_envs", "emoji_sample", "kaomoji_sample")
+
+
+def _strip_samples(features: dict[str, Any]) -> dict[str, Any]:
+    """清空特征中的原文样例，仅保留计数类字段。"""
+    out: dict[str, Any] = {}
+    for name, value in (features or {}).items():
+        if isinstance(value, dict):
+            cleaned: dict[str, Any] = {}
+            for key, item in value.items():
+                if key in _SAMPLE_KEYS:
+                    cleaned[key] = [] if isinstance(item, list) else ""
+                else:
+                    cleaned[key] = item
+            out[name] = cleaned
+        else:
+            out[name] = value
+    return out
+
 
 @dataclass(frozen=True)
 class CheckResult:
@@ -101,8 +121,12 @@ class Observation:
     def is_problem(self) -> bool:
         return self.verdict in ("suspected", "fail")
 
-    def to_record(self) -> dict[str, Any]:
-        """序列化为一行 JSONL。字段带 schema 版本号，便于将来迁移。"""
+    def to_record(self, include_evidence: bool = True) -> dict[str, Any]:
+        """序列化为一行 JSONL。字段带 schema 版本号，便于将来迁移。
+
+        include_evidence 为 False 时，命中的 evidence 只保留"已隐去"标记，
+        不写入任何原文片段（用于隐私要求较高的部署）。
+        """
         return {
             "v": 1,
             "ts": self.ts,
@@ -115,11 +139,13 @@ class Observation:
                     "category": h.category,
                     "verdict": h.verdict,
                     "confidence": round(h.confidence, 3),
-                    "evidence": h.evidence,
+                    "evidence": (h.evidence if include_evidence
+                                 else {"redacted": True}),
                 }
                 for h in self.hits
             ],
-            "features": self.features,
+            "features": (self.features if include_evidence
+                         else _strip_samples(self.features)),
         }
 
     def render_line(self) -> str:
