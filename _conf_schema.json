@@ -1,0 +1,136 @@
+{
+  "enable_observe": {
+    "type": "bool",
+    "description": "启用观测",
+    "default": true,
+    "obvious_hint": true,
+    "hint": "关闭后插件完全不介入任何消息，只保留指令查询历史记录。默认开启，且只读。"
+  },
+  "enabled_groups": {
+    "type": "list",
+    "description": "启用的检查组",
+    "default": [],
+    "options": ["code", "style", "leak", "structure"],
+    "labels": ["代码类", "风格类（emoji/LaTeX/颜文字）", "泄露类（思考过程）", "结构类（列表/表格/复述）"],
+    "subtitles": ["仅在机器人会输出代码时启用", "需配合下方风格阈值", "推理型模型会正常输出思考过程", "只看排版完整性时启用"],
+    "hint": "core 组始终生效，无需勾选。这四组默认关闭，因为它们只在部分对话里才算问题。"
+  },
+  "max_message_chars": {
+    "type": "int",
+    "description": "平台单条消息上限",
+    "default": 4500,
+    "slider": {"min": 0, "max": 20000, "step": 100},
+    "hint": "超过此长度会被平台截断。QQ 约 4500，Telegram 4096。填 0 表示不检查。"
+  },
+  "min_chars": {
+    "type": "int",
+    "description": "最短回复长度",
+    "default": 8,
+    "slider": {"min": 0, "max": 200, "step": 1},
+    "hint": "空回复直接判为失败；非空但偏短只做记录（置信度 0.55，低于报告阈值），不计入问题率。"
+  },
+  "max_chars": {
+    "type": "int",
+    "description": "最长回复长度",
+    "default": 8000,
+    "hint": "超过判为疑似过长。与上面的平台上限不同：这个是你自己的偏好上限。"
+  },
+  "report_min_confidence": {
+    "type": "float",
+    "description": "计入问题的置信阈值",
+    "default": 0.6,
+    "slider": {"min": 0.0, "max": 1.0, "step": 0.05},
+    "hint": "低于此值的命中只写入记录、不计入问题率。调高后误报更少但可能漏判。"
+  },
+  "html_whitelist": {
+    "type": "list",
+    "description": "允许的 HTML 标签",
+    "default": ["b", "i", "code", "br", "p"],
+    "hint": "白名单之外的标签会被判为疑似。留空表示任何标签都算问题。注意：a<b 这类数学表达式经过上下文打分，不会被误报。"
+  },
+  "max_emoji": {
+    "type": "int",
+    "description": "允许的最大 emoji 数",
+    "default": -1,
+    "hint": "填 -1 表示不限制。设为 0 表示禁止 emoji（需在上方勾选「风格类」分组才生效）。"
+  },
+  "forbid_latex": {
+    "type": "bool",
+    "description": "禁止 LaTeX 公式",
+    "default": false,
+    "hint": "聊天平台通常不渲染 LaTeX，用户会看到一堆反斜杠。需要在上方勾选「风格类」才生效。"
+  },
+  "forbid_kaomoji": {
+    "type": "bool",
+    "description": "禁止颜文字",
+    "default": false,
+    "hint": "例如 (´･ω･`)。括号内以非文字符号为主才会识别，中文括号里的正常内容不会误判。"
+  },
+  "apply_repair_inline": {
+    "type": "bool",
+    "description": "修复后直接用于发送（发送前改写）",
+    "default": false,
+    "obvious_hint": true,
+    "hint": "开启后，被修复的内容会在消息发出前被替换，用户无感。关闭时只记录「本可修复成什么」，不改动实际回复。此项要求当前版本的响应钩子允许修改。"
+  },
+  "repair_zero_width": {
+    "type": "bool",
+    "description": "修复：删除零宽字符",
+    "default": false,
+    "hint": "删除 U+200B / U+200E / U+200F / U+FEFF。ZWJ（emoji 组合用）不会被删。"
+  },
+  "repair_cq_code": {
+    "type": "bool",
+    "description": "修复：删除 CQ 码",
+    "default": false,
+    "hint": "删除 [CQ:...] 片段，避免被平台解析成真实操作（例如 @全体）。"
+  },
+  "repair_html_entity": {
+    "type": "bool",
+    "description": "修复：解码 HTML 实体",
+    "default": false,
+    "hint": "把 &amp; 还原成 &。代码块内部不做处理。"
+  },
+  "repair_escape": {
+    "type": "bool",
+    "description": "修复：还原转义字符",
+    "default": false,
+    "hint": "把字面量 \\n 还原成真正的换行。代码块内部不做处理，单次命中置信度低于阈值不触发。"
+  },
+  "repair_punct_flood": {
+    "type": "bool",
+    "description": "修复：收敛连续标点",
+    "default": false,
+    "hint": "把连续 4 个以上的同类标点收敛成 1 个。"
+  },
+  "repair_thought": {
+    "type": "bool",
+    "description": "修复：删除思考块",
+    "default": false,
+    "hint": "删除 <thought>…</thought> 这类被包裹的思考内容。需要在上方勾选「泄露类」才会先被判定。"
+  },
+  "repair_role_marker": {
+    "type": "bool",
+    "description": "修复：去掉行首角色标记",
+    "default": false,
+    "hint": "去掉行首的「用户：」「助手：」等标记。需要「泄露类」分组。"
+  },
+  "repair_emoji": {
+    "type": "bool",
+    "description": "修复：删除 emoji",
+    "default": false,
+    "hint": "仅在触发 emoji 数量限制时才修。若删除后回复过短，会自动放弃修复并保留原文。"
+  },
+  "repair_kaomoji": {
+    "type": "bool",
+    "description": "修复：删除颜文字",
+    "default": false,
+    "hint": "仅在开启颜文字限制时生效。"
+  },
+  "repair_code_fence": {
+    "type": "bool",
+    "description": "修复：补上代码块围栏",
+    "default": false,
+    "hint": "代码块未闭合时在末尾补 ```。可能补错位置，建议配合人工复核。"
+  }
+}
