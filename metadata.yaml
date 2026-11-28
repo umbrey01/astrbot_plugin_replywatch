@@ -6,3 +6,9 @@ help: /rw 查看今日统计，/rw 7d 查看近七日，/rw path 查看数据目
 version: 0.1.0
 author: umbrey01
 repo: https://github.com/umbrey01/astrbot_plugin_replywatch
+social_link: https://github.com/umbrey01
+tags:
+  - observability
+  - evaluation
+  - log
+  - quality
